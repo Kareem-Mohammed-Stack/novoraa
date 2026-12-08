@@ -1,0 +1,51 @@
+{%- comment -%}
+  Renders one testimonial card for sections/orca-testimonials.liquid.
+  - block: {Object} testimonial block
+  - show_verified: {Boolean}
+  - is_dup: {Boolean} marquee copy, hidden from assistive tech
+{%- endcomment -%}
+{%- assign rating = block.settings.rating | default: 5 -%}
+<figure class="ot-card"{% if is_dup %} aria-hidden="true"{% else %} {{ block.shopify_attributes }}{% endif %}>
+  <div class="ot-card__body">
+    <div class="ot-card__stars" role="img" aria-label="{{ rating }} / 5">
+      {%- for i in (1..5) -%}
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"{% if i > rating %} class="is-empty"{% endif %}>
+          <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+        </svg>
+      {%- endfor -%}
+    </div>
+
+    {%- if block.settings.title != blank -%}
+      <p class="ot-card__title">{{ block.settings.title | escape }}</p>
+    {%- endif -%}
+
+    {%- if block.settings.text != blank -%}
+      <blockquote class="ot-card__text">{{ block.settings.text }}</blockquote>
+    {%- endif -%}
+  </div>
+
+  <figcaption class="ot-card__author">
+    <span class="ot-card__avatar"{% if block.settings.avatar_color != blank and block.settings.avatar_color != 'rgba(0,0,0,0)' %} style="background: {{ block.settings.avatar_color }};"{% endif %}>
+      {%- if block.settings.avatar_image != blank -%}
+        {{ block.settings.avatar_image | image_url: width: 96, height: 96, crop: 'center' | image_tag: loading: 'lazy', alt: block.settings.author_name }}
+      {%- elsif block.settings.avatar_initials != blank -%}
+        {{ block.settings.avatar_initials | escape }}
+      {%- else -%}
+        {{ block.settings.author_name | slice: 0, 1 | upcase }}
+      {%- endif -%}
+    </span>
+    <span class="ot-card__meta">
+      <span class="ot-card__name">
+        {{ block.settings.author_name | default: 'Verified Customer' | escape }}
+        {%- if show_verified -%}
+          <svg class="ot-card__verified" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+        {%- endif -%}
+      </span>
+      {%- if block.settings.author_location != blank -%}
+        <span class="ot-card__location">{{ block.settings.author_location | escape }}</span>
+      {%- endif -%}
+    </span>
+  </figcaption>
+</figure>

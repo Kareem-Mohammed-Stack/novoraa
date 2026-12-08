@@ -1,0 +1,662 @@
+{{ 'section-customer-reviews.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} {
+    --reviews-corner-radius: {{ section.settings.corner_radius }}px;
+    {% if section.settings.custom_star_color != blank and section.settings.custom_star_color != 'rgba(0,0,0,0)' %}
+      --reviews-star-color: {{ section.settings.custom_star_color }};
+    {% endif %}
+    {% if section.settings.custom_card_bg != blank and section.settings.custom_card_bg != 'rgba(0,0,0,0)' %}
+      --reviews-card-bg: {{ section.settings.custom_card_bg }};
+    {% endif %}
+    {% if section.settings.custom_card_border != blank and section.settings.custom_card_border != 'rgba(0,0,0,0)' %}
+      --reviews-card-border: {{ section.settings.custom_card_border }};
+    {% endif %}
+    {% if section.settings.custom_accent_color != blank and section.settings.custom_accent_color != 'rgba(0,0,0,0)' %}
+      --reviews-accent-color: {{ section.settings.custom_accent_color }};
+    {% endif %}
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme }} gradient">
+  <div class="customer-reviews-section section-{{ section.id }}-padding isolate">
+    <div class="page-width">
+      <!-- Section Header -->
+      <div class="reviews-header reviews-header--{{ section.settings.heading_alignment }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+        {%- if section.settings.badge != blank -%}
+          <div class="reviews-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+            <span>{{ section.settings.badge | escape }}</span>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 class="reviews-heading {{ section.settings.heading_size }}">
+            {{ section.settings.heading | replace: '[', '<span class="lumin-text__fancy1">' | replace: ']', '</span>' | replace: '((', '<span class="lumin-text__fancy2">' | replace: '))', '</span>' }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.description != blank -%}
+          <div class="reviews-description rte">
+            {{ section.settings.description | replace: '[', '<span class="lumin-text__fancy1">' | replace: ']', '</span>' | replace: '((', '<span class="lumin-text__fancy2">' | replace: '))', '</span>' }}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.show_rating_summary -%}
+          <div class="reviews-summary-bar">
+            <div class="reviews-summary-stars">
+              {%- for i in (1..5) -%}
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                </svg>
+              {%- endfor -%}
+            </div>
+            <span class="reviews-summary-score">{{ section.settings.rating_score | default: '4.9' }}</span>
+            <span class="reviews-summary-divider"></span>
+            <span class="reviews-summary-text">{{ section.settings.rating_subtext | default: 'What our customers say about Novoraa' | escape }}</span>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <!-- Reviews Content (Grid or Slider) -->
+      {%- if section.settings.layout == 'slider' -%}
+        <div class="reviews-slider-wrap">
+          <div class="reviews-slider" id="ReviewsSlider-{{ section.id }}">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'review' -%}
+                <div class="review-card{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" {{ block.shopify_attributes }}>
+                  <div>
+                    <div class="review-card-top">
+                      <div class="review-stars">
+                        {%- assign rating_num = block.settings.rating | default: 5 -%}
+                        {%- for i in (1..rating_num) -%}
+                          <svg viewBox="0 0 24 24">
+                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                          </svg>
+                        {%- endfor -%}
+                      </div>
+                      {%- if section.settings.show_date and block.settings.date != blank -%}
+                        <span class="review-date">{{ block.settings.date | escape }}</span>
+                      {%- endif -%}
+                    </div>
+
+                    <div class="review-card-body">
+                      {%- if block.settings.title != blank -%}
+                        <h3 class="review-card-title">{{ block.settings.title | escape }}</h3>
+                      {%- endif -%}
+                      {%- if block.settings.review_text != blank -%}
+                        <div class="review-card-text rte">
+                          {{ block.settings.review_text }}
+                        </div>
+                      {%- endif -%}
+                      {%- if block.settings.review_image != blank -%}
+                        <div class="review-card-image">
+                          {{ block.settings.review_image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                  </div>
+
+                  <div class="review-card-author">
+                    <div class="review-avatar"{% if block.settings.avatar_color != blank and block.settings.avatar_color != 'rgba(0,0,0,0)' %} style="background: {{ block.settings.avatar_color }};"{% endif %}>
+                      {%- if block.settings.avatar_image != blank -%}
+                        {{ block.settings.avatar_image | image_url: width: 100, height: 100, crop: 'center' | image_tag: loading: 'lazy' }}
+                      {%- else -%}
+                        <span>
+                          {%- if block.settings.avatar_initials != blank -%}
+                            {{ block.settings.avatar_initials | escape }}
+                          {%- else -%}
+                            {{ block.settings.author_name | slice: 0, 1 | upcase }}
+                          {%- endif -%}
+                        </span>
+                      {%- endif -%}
+                    </div>
+                    <div class="review-author-meta">
+                      <span class="review-author-name">
+                        {{ block.settings.author_name | default: 'Verified Customer' | escape }}
+                        {%- if section.settings.show_verified_badge -%}
+                          <span class="review-verified-badge" title="Verified Buyer">
+                            <svg viewBox="0 0 24 24">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                          </span>
+                        {%- endif -%}
+                      </span>
+                      {%- if block.settings.author_location != blank -%}
+                        <span class="review-author-location">{{ block.settings.author_location | escape }}</span>
+                      {%- endif -%}
+                      {%- if block.settings.product_title != blank -%}
+                        <span class="review-product-tag">{{ block.settings.product_title | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          <div class="reviews-slider-controls">
+            <button type="button" class="reviews-slider-btn" id="ReviewsPrev-{{ section.id }}" aria-label="Previous Review">
+              <svg viewBox="0 0 24 24">
+                <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+              </svg>
+            </button>
+            <button type="button" class="reviews-slider-btn" id="ReviewsNext-{{ section.id }}" aria-label="Next Review">
+              <svg viewBox="0 0 24 24">
+                <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <script>
+          (function() {
+            var slider = document.getElementById('ReviewsSlider-{{ section.id }}');
+            var prev = document.getElementById('ReviewsPrev-{{ section.id }}');
+            var next = document.getElementById('ReviewsNext-{{ section.id }}');
+            if (!slider || !prev || !next) return;
+
+            prev.addEventListener('click', function() {
+              slider.scrollBy({ left: -slider.offsetWidth * 0.8, behavior: 'smooth' });
+            });
+            next.addEventListener('click', function() {
+              slider.scrollBy({ left: slider.offsetWidth * 0.8, behavior: 'smooth' });
+            });
+          })();
+        </script>
+
+      {%- else -%}
+        <!-- Grid Layout -->
+        <div class="reviews-grid reviews-grid--{{ section.settings.columns_desktop }}-col">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'review' -%}
+              <div
+                class="review-card{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                {{ block.shopify_attributes }}
+                {% if settings.animations_reveal_on_scroll %}
+                  data-cascade
+                  style="--animation-order: {{ forloop.index }};"
+                {% endif %}
+              >
+                <div>
+                  <div class="review-card-top">
+                    <div class="review-stars">
+                      {%- assign rating_num = block.settings.rating | default: 5 -%}
+                      {%- for i in (1..rating_num) -%}
+                        <svg viewBox="0 0 24 24">
+                          <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                        </svg>
+                      {%- endfor -%}
+                    </div>
+                    {%- if section.settings.show_date and block.settings.date != blank -%}
+                      <span class="review-date">{{ block.settings.date | escape }}</span>
+                    {%- endif -%}
+                  </div>
+
+                  <div class="review-card-body">
+                    {%- if block.settings.title != blank -%}
+                      <h3 class="review-card-title">{{ block.settings.title | escape }}</h3>
+                    {%- endif -%}
+                    {%- if block.settings.review_text != blank -%}
+                      <div class="review-card-text rte">
+                        {{ block.settings.review_text }}
+                      </div>
+                    {%- endif -%}
+                    {%- if block.settings.review_image != blank -%}
+                      <div class="review-card-image">
+                        {{ block.settings.review_image | image_url: width: 600 | image_tag: loading: 'lazy' }}
+                      </div>
+                    {%- endif -%}
+                  </div>
+                </div>
+
+                <div class="review-card-author">
+                  <div class="review-avatar"{% if block.settings.avatar_color != blank and block.settings.avatar_color != 'rgba(0,0,0,0)' %} style="background: {{ block.settings.avatar_color }};"{% endif %}>
+                    {%- if block.settings.avatar_image != blank -%}
+                      {{ block.settings.avatar_image | image_url: width: 100, height: 100, crop: 'center' | image_tag: loading: 'lazy' }}
+                    {%- else -%}
+                      <span>
+                        {%- if block.settings.avatar_initials != blank -%}
+                          {{ block.settings.avatar_initials | escape }}
+                        {%- else -%}
+                          {{ block.settings.author_name | slice: 0, 1 | upcase }}
+                        {%- endif -%}
+                      </span>
+                    {%- endif -%}
+                  </div>
+                  <div class="review-author-meta">
+                    <span class="review-author-name">
+                      {{ block.settings.author_name | default: 'Verified Customer' | escape }}
+                      {%- if section.settings.show_verified_badge -%}
+                        <span class="review-verified-badge" title="Verified Buyer">
+                          <svg viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                          </svg>
+                        </span>
+                      {%- endif -%}
+                    </span>
+                    {%- if block.settings.author_location != blank -%}
+                      <span class="review-author-location">{{ block.settings.author_location | escape }}</span>
+                    {%- endif -%}
+                    {%- if block.settings.product_title != blank -%}
+                      <span class="review-product-tag">{{ block.settings.product_title | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <!-- Trust Badges Footer -->
+      {%- if section.settings.show_trust_bar -%}
+        <div class="reviews-trust-badges{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+          <div class="reviews-trust-item">
+            <div class="reviews-trust-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+              </svg>
+            </div>
+            <span>{{ section.settings.trust_1 | default: '100% Genuine Reviews' | escape }}</span>
+          </div>
+          <div class="reviews-trust-item">
+            <div class="reviews-trust-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+              </svg>
+            </div>
+            <span>{{ section.settings.trust_2 | default: 'Shipping takes around 14 business days. All orders include tracked shipping.' | escape }}</span>
+          </div>
+          <div class="reviews-trust-item">
+            <div class="reviews-trust-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9v-2h2v2zm0-4H9V7h2v5zm4 4h-2v-2h2v2zm0-4h-2V7h2v5z"/>
+              </svg>
+            </div>
+            <span>{{ section.settings.trust_3 | default: '14-Day Returns' | escape }}</span>
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer Reviews",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.popups"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "badge",
+      "label": "Badge / Tagline",
+      "default": "CUSTOMER EXPERIENCES"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Loved by [Thousands] of Happy Customers"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "options": [
+        {
+          "value": "h2",
+          "label": "Small"
+        },
+        {
+          "value": "h1",
+          "label": "Medium"
+        },
+        {
+          "value": "h0",
+          "label": "Large"
+        }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>See why thousands of customers choose us for quality, style, and exceptional service.</p>"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Header Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Rating Summary Bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating_summary",
+      "label": "Show Rating Summary Bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "rating_score",
+      "label": "Rating Score",
+      "default": "4.9"
+    },
+    {
+      "type": "text",
+      "id": "rating_subtext",
+      "label": "Rating Subtext",
+      "default": "What our customers say about Novoraa"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Card Style"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Display Layout",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid Layout"
+        },
+        {
+          "value": "slider",
+          "label": "Carousel Slider"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "Columns on Desktop (for Grid)",
+      "options": [
+        {
+          "value": "2",
+          "label": "2 Columns"
+        },
+        {
+          "value": "3",
+          "label": "3 Columns"
+        },
+        {
+          "value": "4",
+          "label": "4 Columns"
+        }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Card Corner Radius",
+      "default": 16
+    },
+    {
+      "type": "checkbox",
+      "id": "show_verified_badge",
+      "label": "Show Verified Buyer Badge",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show Review Date",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Trust Badges Bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_bar",
+      "label": "Show Trust Badges at Bottom",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "trust_1",
+      "label": "Trust Item 1",
+      "default": "100% Genuine Reviews"
+    },
+    {
+      "type": "text",
+      "id": "trust_2",
+      "label": "Trust Item 2",
+      "default": "Shipping takes around 14 business days. All orders include tracked shipping."
+    },
+    {
+      "type": "text",
+      "id": "trust_3",
+      "label": "Trust Item 3",
+      "default": "14-Day Returns"
+    },
+    {
+      "type": "header",
+      "content": "Color Scheme"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Theme Color Scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "color",
+      "id": "custom_card_bg",
+      "label": "Custom Card Background"
+    },
+    {
+      "type": "color",
+      "id": "custom_card_border",
+      "label": "Custom Card Border"
+    },
+    {
+      "type": "color",
+      "id": "custom_star_color",
+      "label": "Custom Star Color",
+      "default": "#ffb800"
+    },
+    {
+      "type": "color",
+      "id": "custom_accent_color",
+      "label": "Custom Accent Color"
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Customer Review",
+      "settings": [
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Star Rating",
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Review Headline",
+          "default": "“Exceeded all my expectations!”"
+        },
+        {
+          "type": "richtext",
+          "id": "review_text",
+          "label": "Review Content",
+          "default": "<p>I was blown away by the exceptional quality and attention to detail. Fast shipping, beautiful packaging, and wonderful customer support. Will definitely order again!</p>"
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Customer Name",
+          "default": "Emily R."
+        },
+        {
+          "type": "text",
+          "id": "author_location",
+          "label": "Location / Subtitle",
+          "default": "Verified Buyer • New York"
+        },
+        {
+          "type": "text",
+          "id": "avatar_initials",
+          "label": "Avatar Initials",
+          "default": "ER"
+        },
+        {
+          "type": "color",
+          "id": "avatar_color",
+          "label": "Avatar Background Color"
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar_image",
+          "label": "Customer Photo / Avatar (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Review Date",
+          "default": "2 days ago"
+        },
+        {
+          "type": "text",
+          "id": "product_title",
+          "label": "Purchased Product Tag",
+          "default": "Verified Purchase"
+        },
+        {
+          "type": "image_picker",
+          "id": "review_image",
+          "label": "Customer Review Photo (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer Reviews Cards",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "“Absolutely in love with this!”",
+            "review_text": "<p>The quality is simply unmatched! Shipping was fast and the product exceeded all my expectations. My friends keep asking where I got it.</p>",
+            "author_name": "Sophia R.",
+            "author_location": "Verified Buyer • Los Angeles, CA",
+            "avatar_initials": "SR",
+            "avatar_color": "#ff7e8d",
+            "date": "Yesterday",
+            "product_title": "Verified Purchase"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "“Top tier customer service & quality”",
+            "review_text": "<p>I had a question about my tracking and customer support answered within minutes. The item arrived in pristine condition and looks even better in person.</p>",
+            "author_name": "Marcus D.",
+            "author_location": "Verified Buyer • Austin, TX",
+            "avatar_initials": "MD",
+            "avatar_color": "#6366f1",
+            "date": "3 days ago",
+            "product_title": "Verified Purchase"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "rating": 5,
+            "title": "“10/10 Highly recommended!”",
+            "review_text": "<p>Was skeptical at first but this is 100% worth every penny. Premium finish, durable build, and lightning-fast delivery. Already planning my next purchase!</p>",
+            "author_name": "Elena K.",
+            "author_location": "Verified Buyer • Toronto, Canada",
+            "avatar_initials": "EK",
+            "avatar_color": "#10b981",
+            "date": "5 days ago",
+            "product_title": "Verified Purchase"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

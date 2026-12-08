@@ -1,0 +1,141 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-list-collections",
+      "blocks": {
+        "collection_nutrition": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "nutritions",
+            "title": "Nutrition",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-nutrition.jpg"
+          }
+        },
+        "collection_kids": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "kids",
+            "title": "Kids",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-kids.jpg"
+          }
+        },
+        "collection_health": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "health",
+            "title": "Health",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-health.jpg"
+          }
+        },
+        "collection_electronics": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "electronics",
+            "title": "Electronics",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-electronics.jpg"
+          }
+        },
+        "collection_daily": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "daily",
+            "title": "Daily",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-daily.jpg"
+          }
+        },
+        "collection_cosmatics": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "cosmetics",
+            "title": "Cosmetics",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-cosmetics.jpg"
+          }
+        },
+        "collection_accessories": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "accessories",
+            "title": "Accessories",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-accessories.jpg"
+          }
+        },
+        "collection_pets": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "pets",
+            "title": "Pets",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-pets.jpg"
+          }
+        },
+        "collection_best_sellers": {
+          "type": "featured_collection",
+          "settings": {
+            "collection": "best-sellers",
+            "title": "Best Sellers",
+            "custom_count": "",
+            "url": "",
+            "image_asset": "collection-best-sellers.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "collection_best_sellers",
+        "collection_pets",
+        "collection_accessories",
+        "collection_cosmatics",
+        "collection_daily",
+        "collection_electronics",
+        "collection_health",
+        "collection_kids",
+        "collection_nutrition"
+      ],
+      "settings": {
+        "eyebrow": "Shop By Category",
+        "title": "Explore All Collections",
+        "subtitle": "Top Picks, Pets, Accessories, Beauty, Daily Living, Electronics, Health, Kids, And Nutrition.",
+        "title_center": true,
+        "accent_color": "#051136",
+        "sort": "alphabetical",
+        "image_ratio": "portrait",
+        "image_radius": 20,
+        "columns_desktop": 3,
+        "color_scheme": "background-1",
+        "show_product_count": true,
+        "show_arrow": true,
+        "subtitle_center": true,
+        "columns_mobile": "2",
+        "swipe_on_mobile": false,
+        "padding_top": 56,
+        "padding_bottom": 56
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

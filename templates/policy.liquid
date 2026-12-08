@@ -1,0 +1,16 @@
+<!-- novora-policy-template -->
+<div class="shopify-policy__container novora-policy">
+  <div class="shopify-policy__title">
+    <h1>{{ policy.title | escape }}</h1>
+  </div>
+
+  <div class="shopify-policy__body">
+    <div class="rte">
+      {{ policy.body
+        | replace: 'Novoraa.shop@gmail.com', 'support@novoraa.shop'
+        | replace: 'novoraa.shop@gmail.com', 'support@novoraa.shop'
+        | replace: 'madly1220@gmail.com', 'support@novoraa.shop'
+      }}
+    </div>
+  </div>
+</div>

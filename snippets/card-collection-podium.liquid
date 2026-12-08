@@ -1,0 +1,55 @@
+{% comment %}
+  Podium-style collection card.
+  Accepts:
+  - card_collection: {Object} Collection Liquid object
+  - show_card_button: {Boolean}
+  - card_button_label: {String}
+{% endcomment %}
+{%- liquid
+  assign podium_image = card_collection.featured_image
+  if podium_image == blank and card_collection.products.first.featured_image
+    assign podium_image = card_collection.products.first.featured_image
+  endif
+  assign collection_url = card_collection.url
+  assign collection_title = card_collection.title
+  if collection_title == blank
+    assign collection_title = 'onboarding.collection_title' | t
+  endif
+  assign button_label = card_button_label | default: 'Shop Now'
+-%}
+<article class="orca-podium-card">
+  <a
+    class="orca-podium-card__media"
+    {% if card_collection != blank %}
+      href="{{ collection_url }}"
+      aria-label="{{ collection_title | escape }}"
+    {% else %}
+      role="link" aria-disabled="true"
+    {% endif %}
+  >
+    <span class="orca-podium-stage">
+      {%- if podium_image != blank -%}
+        {{
+          podium_image
+          | image_url: width: 720
+          | image_tag:
+            loading: 'lazy',
+            widths: '240, 360, 480, 720',
+            sizes: '(min-width: 990px) 18vw, (min-width: 750px) 30vw, 46vw',
+            alt: collection_title,
+            class: 'orca-podium-stage__image'
+        }}
+      {%- else -%}
+        <span class="orca-podium-stage__placeholder" aria-hidden="true"></span>
+      {%- endif -%}
+    </span>
+  </a>
+  <span class="orca-podium-title">
+    {{ collection_title | escape }}
+  </span>
+  {%- if show_card_button and card_collection != blank -%}
+    <a href="{{ collection_url }}" class="button orca-podium-card__button">
+      {{ button_label | escape }}
+    </a>
+  {%- endif -%}
+</article>

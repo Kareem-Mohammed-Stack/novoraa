@@ -1,0 +1,45 @@
+{%- comment -%}
+  Renders Track Your Order nav link when enabled and not already in the menu.
+  Accepts:
+  - section: {Object} header section
+  - has_track_link: {Boolean} menu already includes a tracking link
+  - style: {String} "desktop" or "drawer"
+{%- endcomment -%}
+
+{%- if section.settings.show_track_order_link and section.settings.track_order_url != blank and has_track_link == false -%}
+  {%- liquid
+    assign track_url = section.settings.track_order_url
+    assign track_label = section.settings.track_order_label | default: 'Track Your Order'
+    assign track_active = false
+    if request.path == track_url or request.path contains '/apps/track' or request.path contains '/pages/tracking'
+      assign track_active = true
+    endif
+  -%}
+  <li>
+    {%- if style == 'drawer' -%}
+      <a
+        id="HeaderDrawer-track-order"
+        href="{{ track_url }}"
+        class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if track_active %} menu-drawer__menu-item--active{% endif %}"
+        {% if track_active %}
+          aria-current="page"
+        {% endif %}
+      >
+        {{ track_label | escape }}
+      </a>
+    {%- else -%}
+      <a
+        id="HeaderMenu-track-order"
+        href="{{ track_url }}"
+        class="header__menu-item list-menu__item link link--text focus-inset"
+        {% if track_active %}
+          aria-current="page"
+        {% endif %}
+      >
+        <span{% if track_active %} class="header__active-menu-item"{% endif %}>
+          {{- track_label | escape -}}
+        </span>
+      </a>
+    {%- endif -%}
+  </li>
+{%- endif -%}

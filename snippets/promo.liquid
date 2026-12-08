@@ -1,0 +1,57 @@
+{%- capture icon_with_text -%}
+{%- if block.settings.custom_icon == null -%}
+  <span style="width: {{ block.settings.icon_width }}px;min-width: {{ block.settings.icon_width }}px;height: {{ block.settings.icon_width }}px;">
+   {%- render 'icon-accordion', icon: block.settings.icon -%}
+  </span>
+{%- else -%}
+      <img
+          src="{{ block.settings.custom_icon | image_url }}"
+          role="presentation"
+          height="{{ block.settings.icon_width }}px"
+          width="{{ block.settings.icon_width }}px"
+          loading="lazy"
+        >
+{%- endif -%}
+  <span style="font-size: {{ block.settings.font_size }}%; line-height:120%;">
+     {{- block.settings.content -}}
+  </span>
+{%- endcapture -%}
+
+{%- if icon_with_text != blank -%}
+  <div class="text-with-icon" {{ block.shopify_attributes }}>
+    {{- icon_with_text -}}
+  </div>
+{%- endif -%}
+
+<style>
+  /* clean-vertical-promo-list */
+  .product-info__promo-list {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.925rem !important;
+  }
+  .product-info__promo-list .text-with-icon,
+  .text-with-icon {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: 100%;
+    gap: 6px !important;
+    align-items: center !important;
+  }
+  .text-with-icon > span:first-child {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  .text-with-icon svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .text-with-icon p {
+    margin: 0 !important;
+  }
+</style>

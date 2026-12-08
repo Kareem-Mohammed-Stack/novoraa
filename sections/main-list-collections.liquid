@@ -1,0 +1,793 @@
+{%- liquid
+  assign resolved_accent = section.settings.accent_color | strip
+  if resolved_accent == blank or resolved_accent == 'rgba(0,0,0,0)'
+    assign resolved_accent = settings.lm_main_button | strip
+  endif
+  if resolved_accent == blank
+    assign resolved_accent = '#0284c7'
+  endif
+
+  assign resolved_ratio = section.settings.image_ratio | default: 'portrait'
+  assign ratio_class = 'pax-cl-card--' | append: resolved_ratio
+-%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | default: 56 | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | default: 56 | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top | default: 56 }}px;
+      padding-bottom: {{ section.settings.padding_bottom | default: 56 }}px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} {
+    --cl-accent: {{ resolved_accent }};
+    --cl-radius: {{ section.settings.image_radius | default: 20 }}px;
+    --cl-cols-desktop: {{ section.settings.columns_desktop | default: 3 }};
+    --cl-cols-mobile: {{ section.settings.columns_mobile | default: '2' }};
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-wrapper {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  @media screen and (min-width: 990px) {
+    #shopify-section-{{ section.id }} .pax-cl-wrapper {
+      padding-left: 4rem;
+      padding-right: 4rem;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-header {
+    text-align: {% if section.settings.title_center == false %}left{% else %}center{% endif %};
+    max-width: 680px;
+    margin: {% if section.settings.title_center == false %}0 0 4rem 0{% else %}0 auto 4rem auto{% endif %};
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-eyebrow {
+    display: inline-block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cl-accent);
+    margin: 0 0 0.8rem 0;
+    line-height: 1.3;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-title {
+    font-size: clamp(2.6rem, 3.2vw, 3.6rem);
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+    margin: 0 0 1.2rem 0;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-subtitle {
+    font-size: 1.55rem;
+    line-height: 1.6;
+    color: #64748b;
+    margin: {% if section.settings.title_center == false %}0{% else %}0 auto{% endif %};
+    max-width: 560px;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cl-cols-desktop), minmax(0, 1fr));
+    gap: 2.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  @media screen and (max-width: 989px) {
+    #shopify-section-{{ section.id }} .pax-cl-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #shopify-section-{{ section.id }} .pax-cl-grid {
+      grid-template-columns: repeat(var(--cl-cols-mobile), minmax(0, 1fr));
+      gap: 1.4rem;
+    }
+    #shopify-section-{{ section.id }} .pax-cl-header {
+      margin-bottom: 2.8rem;
+    }
+
+    #shopify-section-{{ section.id }} .pax-cl-grid.pax-cl-grid--carousel {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 2rem;
+      scroll-padding-right: 2rem;
+      -webkit-overflow-scrolling: touch;
+      gap: 1.4rem;
+      margin-left: -2rem;
+      margin-right: -2rem;
+      padding: 0.4rem 2rem 1.6rem 2rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    #shopify-section-{{ section.id }} .pax-cl-grid.pax-cl-grid--carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    #shopify-section-{{ section.id }} .pax-cl-grid.pax-cl-grid--carousel > .pax-cl-item {
+      flex: 0 0 78%;
+      width: 78%;
+      max-width: 300px;
+      scroll-snap-align: start;
+    }
+
+    #shopify-section-{{ section.id }} .pax-cl-grid.pax-cl-grid--carousel > .pax-cl-item.scroll-trigger {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    border-radius: var(--cl-radius);
+    overflow: hidden;
+    background: #051136;
+    text-decoration: none;
+    color: #ffffff;
+    box-shadow: 0 14px 34px -8px rgba(2, 6, 23, 0.22), 0 4px 12px -2px rgba(2, 6, 23, 0.08);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    isolation: isolate;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card--portrait {
+    aspect-ratio: 4 / 5;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card--square {
+    aspect-ratio: 1 / 1;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card--adapt {
+    aspect-ratio: 4 / 5;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 22px 44px -10px rgba(2, 6, 23, 0.34), 0 8px 20px -4px rgba(2, 6, 23, 0.14);
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__media img,
+  #shopify-section-{{ section.id }} .pax-cl-card__media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+    display: block;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card:hover .pax-cl-card__media img {
+    transform: scale(1.06);
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 17, 54, 0) 42%,
+      rgba(5, 17, 54, 0.45) 72%,
+      rgba(5, 17, 54, 0.92) 100%
+    );
+    pointer-events: none;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__content {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    padding: 2.4rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.2rem;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__heading {
+    font-size: clamp(2rem, 2vw, 2.4rem);
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__count {
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0;
+    line-height: 1.35;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__arrow {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card:hover .pax-cl-card__arrow {
+    background: rgba(255, 255, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.48);
+    transform: translateX(3px);
+  }
+
+  #shopify-section-{{ section.id }} .pax-cl-card__arrow svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    {% if section.settings.columns_mobile == '2' and section.settings.swipe_on_mobile != true %}
+      #shopify-section-{{ section.id }} .pax-cl-card {
+        border-radius: 16px;
+      }
+      #shopify-section-{{ section.id }} .pax-cl-card__content {
+        padding: 1.3rem 1.2rem;
+        gap: 0.8rem;
+      }
+      #shopify-section-{{ section.id }} .pax-cl-card__heading {
+        font-size: 1.6rem;
+      }
+      #shopify-section-{{ section.id }} .pax-cl-card__count {
+        font-size: 1.15rem;
+      }
+      #shopify-section-{{ section.id }} .pax-cl-card__arrow {
+        width: 3rem;
+        height: 3rem;
+      }
+      #shopify-section-{{ section.id }} .pax-cl-card__arrow svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+    {% else %}
+      #shopify-section-{{ section.id }} .pax-cl-card__content {
+        padding: 1.8rem;
+      }
+      #shopify-section-{{ section.id }} .pax-cl-card__arrow {
+        width: 3.6rem;
+        height: 3.6rem;
+      }
+    {% endif %}
+  }
+{%- endstyle -%}
+
+<div class="color-{{ section.settings.color_scheme | default: 'background-1' }} gradient">
+  <div class="pax-cl-wrapper section-{{ section.id }}-padding">
+    <div class="pax-cl-header{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="pax-cl-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.title != blank -%}
+        <h1 class="pax-cl-title inline-richtext">
+          {{ section.settings.title }}
+        </h1>
+      {%- endif -%}
+
+      {%- if section.settings.subtitle != blank -%}
+        <p class="pax-cl-subtitle">{{ section.settings.subtitle | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <ul
+        class="pax-cl-grid{% if section.settings.swipe_on_mobile %} pax-cl-grid--carousel{% endif %}"
+        role="list"
+      >
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign collection_item = block.settings.collection
+            if collection_item.title == blank and collection_item != blank
+              assign collection_item = collections[collection_item]
+            endif
+
+            assign card_title = block.settings.title
+            if card_title == blank and collection_item != blank
+              assign card_title = collection_item.title
+            endif
+            if card_title == 'Cosmatics'
+              assign card_title = 'Cosmetics'
+            endif
+            if card_title == blank
+              assign card_title = 'Collection'
+            endif
+
+            assign card_url = block.settings.url
+            if card_url == blank and collection_item != blank
+              assign card_url = collection_item.url
+            endif
+            if card_url == blank
+              assign card_url = routes.collections_url
+            endif
+
+            assign product_count = collection_item.all_products_count | default: collection_item.products_count | default: 0
+            assign count_text = block.settings.custom_count
+            if count_text == blank and collection_item != blank
+              assign product_word = product_count | pluralize: 'Product', 'Products'
+              assign count_text = product_count | append: ' ' | append: product_word
+            endif
+
+            assign custom_img = block.settings.image
+            assign collection_cover_img = collection_item.image
+            assign asset_img = block.settings.image_asset
+            assign fallback_product_img = collection_item.featured_image
+          -%}
+
+          <li
+            id="Slide-{{ section.id }}-{{ forloop.index }}"
+            class="pax-cl-item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+            {{ block.shopify_attributes }}
+            {% if settings.animations_reveal_on_scroll %}
+              data-cascade
+              style="--animation-order: {{ forloop.index }};"
+            {% endif %}
+          >
+            <a href="{{ card_url }}" class="pax-cl-card {{ ratio_class }}">
+              <div class="pax-cl-card__media">
+                {%- if asset_img != blank -%}
+                  <img
+                    src="{{ asset_img | asset_url }}"
+                    alt="{{ card_title | escape }}"
+                    width="800"
+                    height="1000"
+                    loading="lazy"
+                  >
+                {%- elsif custom_img != blank -%}
+                  <img
+                    srcset="
+                      {%- if custom_img.width >= 360 -%}{{ custom_img | image_url: width: 360 }} 360w,{%- endif -%}
+                      {%- if custom_img.width >= 540 -%}{{ custom_img | image_url: width: 540 }} 540w,{%- endif -%}
+                      {%- if custom_img.width >= 750 -%}{{ custom_img | image_url: width: 750 }} 750w,{%- endif -%}
+                      {%- if custom_img.width >= 1000 -%}{{ custom_img | image_url: width: 1000 }} 1000w,{%- endif -%}
+                      {{ custom_img | image_url }} {{ custom_img.width }}w
+                    "
+                    src="{{ custom_img | image_url: width: 800 }}"
+                    sizes="(min-width: 990px) 33vw, 50vw"
+                    alt="{{ custom_img.alt | default: card_title | escape }}"
+                    width="{{ custom_img.width | default: 800 }}"
+                    height="{{ custom_img.height | default: 1000 }}"
+                    loading="lazy"
+                  >
+                {%- elsif collection_cover_img != blank -%}
+                  <img
+                    srcset="
+                      {%- if collection_cover_img.width >= 360 -%}{{ collection_cover_img | image_url: width: 360 }} 360w,{%- endif -%}
+                      {%- if collection_cover_img.width >= 540 -%}{{ collection_cover_img | image_url: width: 540 }} 540w,{%- endif -%}
+                      {%- if collection_cover_img.width >= 750 -%}{{ collection_cover_img | image_url: width: 750 }} 750w,{%- endif -%}
+                      {%- if collection_cover_img.width >= 1000 -%}{{ collection_cover_img | image_url: width: 1000 }} 1000w,{%- endif -%}
+                      {{ collection_cover_img | image_url }} {{ collection_cover_img.width }}w
+                    "
+                    src="{{ collection_cover_img | image_url: width: 800 }}"
+                    sizes="(min-width: 990px) 33vw, 50vw"
+                    alt="{{ collection_cover_img.alt | default: card_title | escape }}"
+                    width="{{ collection_cover_img.width | default: 800 }}"
+                    height="{{ collection_cover_img.height | default: 1000 }}"
+                    loading="lazy"
+                  >
+                {%- elsif fallback_product_img != blank -%}
+                  <img
+                    src="{{ fallback_product_img | image_url: width: 800 }}"
+                    alt="{{ fallback_product_img.alt | default: card_title | escape }}"
+                    width="{{ fallback_product_img.width | default: 800 }}"
+                    height="{{ fallback_product_img.height | default: 1000 }}"
+                    loading="lazy"
+                  >
+                {%- else -%}
+                  {%- assign placeholder_index = forloop.index0 | modulo: 4 | plus: 1 -%}
+                  {{ 'collection-' | append: placeholder_index | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </div>
+
+              <div class="pax-cl-card__overlay"></div>
+
+              <div class="pax-cl-card__content">
+                <div class="pax-cl-card__info">
+                  <h2 class="pax-cl-card__heading">{{ card_title | escape }}</h2>
+                  {%- if section.settings.show_product_count != false and count_text != blank -%}
+                    <p class="pax-cl-card__count">{{ count_text | escape }}</p>
+                  {%- endif -%}
+                </div>
+
+                {%- if section.settings.show_arrow != false -%}
+                  <span class="pax-cl-card__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                  </span>
+                {%- endif -%}
+              </div>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      {%- liquid
+        case section.settings.sort
+          when 'products_high', 'products_low'
+            assign collections = collections | sort: 'all_products_count'
+          when 'date', 'date_reversed'
+            assign collections = collections | sort: 'published_at'
+        endcase
+
+        if section.settings.sort == 'products_high' or section.settings.sort == 'date_reversed' or section.settings.sort == 'alphabetical_reversed'
+          assign collections = collections | reverse
+        endif
+
+        assign moduloResult = 28 | modulo: section.settings.columns_desktop
+        assign paginate_by = 30
+        if moduloResult == 0
+          assign paginate_by = 28
+        endif
+      -%}
+
+      {%- paginate collections by paginate_by -%}
+        <ul
+          class="pax-cl-grid{% if section.settings.swipe_on_mobile %} pax-cl-grid--carousel{% endif %}"
+          role="list"
+        >
+          {%- for collection in collections -%}
+            {%- liquid
+              assign product_count = collection.all_products_count | default: collection.products_count | default: 0
+              if collection.handle == 'frontpage' and product_count == 0
+                continue
+              endif
+
+              assign card_title = collection.title
+              if card_title == 'Cosmatics'
+                assign card_title = 'Cosmetics'
+              endif
+
+              assign product_word = product_count | pluralize: 'Product', 'Products'
+              assign count_text = product_count | append: ' ' | append: product_word
+
+              assign collection_cover_img = collection.image
+              assign fallback_product_img = collection.featured_image
+            -%}
+
+            <li
+              class="pax-cl-item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+              {% if settings.animations_reveal_on_scroll %}
+                data-cascade
+                style="--animation-order: {{ forloop.index }};"
+              {% endif %}
+            >
+              <a href="{{ collection.url }}" class="pax-cl-card {{ ratio_class }}">
+                <div class="pax-cl-card__media">
+                  {%- if collection_cover_img != blank -%}
+                    <img
+                      srcset="
+                        {%- if collection_cover_img.width >= 360 -%}{{ collection_cover_img | image_url: width: 360 }} 360w,{%- endif -%}
+                        {%- if collection_cover_img.width >= 540 -%}{{ collection_cover_img | image_url: width: 540 }} 540w,{%- endif -%}
+                        {%- if collection_cover_img.width >= 750 -%}{{ collection_cover_img | image_url: width: 750 }} 750w,{%- endif -%}
+                        {%- if collection_cover_img.width >= 1000 -%}{{ collection_cover_img | image_url: width: 1000 }} 1000w,{%- endif -%}
+                        {{ collection_cover_img | image_url }} {{ collection_cover_img.width }}w
+                      "
+                      src="{{ collection_cover_img | image_url: width: 800 }}"
+                      sizes="(min-width: 990px) 33vw, 50vw"
+                      alt="{{ collection_cover_img.alt | default: card_title | escape }}"
+                      width="{{ collection_cover_img.width | default: 800 }}"
+                      height="{{ collection_cover_img.height | default: 1000 }}"
+                      loading="lazy"
+                    >
+                  {%- elsif fallback_product_img != blank -%}
+                    <img
+                      src="{{ fallback_product_img | image_url: width: 800 }}"
+                      alt="{{ fallback_product_img.alt | default: card_title | escape }}"
+                      width="{{ fallback_product_img.width | default: 800 }}"
+                      height="{{ fallback_product_img.height | default: 1000 }}"
+                      loading="lazy"
+                    >
+                  {%- else -%}
+                    {%- assign placeholder_index = forloop.index0 | modulo: 4 | plus: 1 -%}
+                    {{ 'collection-' | append: placeholder_index | placeholder_svg_tag: 'placeholder-svg' }}
+                  {%- endif -%}
+                </div>
+
+                <div class="pax-cl-card__overlay"></div>
+
+                <div class="pax-cl-card__content">
+                  <div class="pax-cl-card__info">
+                    <h2 class="pax-cl-card__heading">{{ card_title | escape }}</h2>
+                    {%- if section.settings.show_product_count != false -%}
+                      <p class="pax-cl-card__count">{{ count_text | escape }}</p>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if section.settings.show_arrow != false -%}
+                    <span class="pax-cl-card__arrow" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                      </svg>
+                    </span>
+                  {%- endif -%}
+                </div>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+
+        {% render 'pagination', paginate: paginate %}
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-list-collections.name",
+  "class": "section",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "default": "Shop By Category",
+      "label": "Eyebrow / Subheading"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "t:sections.main-list-collections.settings.title.label",
+      "default": "Explore All Collections"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "default": "Nutrition, Kids, Health, Electronics, Daily Living, Beauty, Accessories, Pets, And Top Picks.",
+      "label": "Description / Subtitle"
+    },
+    {
+      "type": "checkbox",
+      "id": "title_center",
+      "label": "Align to Center",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color"
+    },
+    {
+      "type": "select",
+      "id": "sort",
+      "options": [
+        {
+          "value": "alphabetical",
+          "label": "t:sections.main-list-collections.settings.sort.options__1.label"
+        },
+        {
+          "value": "alphabetical_reversed",
+          "label": "t:sections.main-list-collections.settings.sort.options__2.label"
+        },
+        {
+          "value": "date_reversed",
+          "label": "t:sections.main-list-collections.settings.sort.options__3.label"
+        },
+        {
+          "value": "date",
+          "label": "t:sections.main-list-collections.settings.sort.options__4.label"
+        },
+        {
+          "value": "products_high",
+          "label": "t:sections.main-list-collections.settings.sort.options__5.label"
+        },
+        {
+          "value": "products_low",
+          "label": "t:sections.main-list-collections.settings.sort.options__6.label"
+        }
+      ],
+      "default": "alphabetical",
+      "label": "t:sections.main-list-collections.settings.sort.label"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "options": [
+        {
+          "value": "adapt",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__1.label"
+        },
+        {
+          "value": "portrait",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__2.label"
+        },
+        {
+          "value": "square",
+          "label": "t:sections.main-list-collections.settings.image_ratio.options__3.label"
+        }
+      ],
+      "default": "portrait",
+      "label": "t:sections.main-list-collections.settings.image_ratio.label",
+      "info": "t:sections.main-list-collections.settings.image_ratio.info"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 20,
+      "label": "Card Corner Radius"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "label": "t:sections.main-list-collections.settings.columns_desktop.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "background-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_count",
+      "label": "Show Product Count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrow",
+      "label": "Show Arrow Button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "subtitle_center",
+      "label": "Align Subtitle to Center",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main-list-collections.settings.header_mobile.content"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "t:sections.main-list-collections.settings.columns_mobile.options__1.label"
+        },
+        {
+          "value": "2",
+          "label": "t:sections.main-list-collections.settings.columns_mobile.options__2.label"
+        }
+      ],
+      "default": "2",
+      "label": "t:sections.main-list-collections.settings.columns_mobile.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "default": false,
+      "label": "Enable swipe on mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "featured_collection",
+      "name": "Collection Card",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Collection Card Image",
+          "info": "Select or upload an image directly in the Shopify Editor. Overrides the collection's default image."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Custom Title (Optional)",
+          "info": "Leave blank to use the collection's title."
+        },
+        {
+          "type": "text",
+          "id": "custom_count",
+          "label": "Custom Subtitle / Product Count (Optional)",
+          "info": "Leave blank to automatically display the collection's product count."
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Custom Link (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "image_asset",
+          "label": "Theme Asset Image Filename (Optional)"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

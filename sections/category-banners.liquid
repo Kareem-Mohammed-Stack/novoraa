@@ -1,0 +1,699 @@
+{%- comment -%}
+  Category Banners Section
+  Two or multi-column promotional category banners linking directly to Shopify collections.
+{%- endcomment -%}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .cat-banners-grid-{{ section.id }} {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, 1fr);
+    gap: {{ section.settings.grid_gap }}px;
+  }
+
+  @media screen and (max-width: 989px) {
+    .cat-banners-grid-{{ section.id }} {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+{%- endstyle -%}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+
+<div class="category-banners-section color-{{ section.settings.color_scheme }} gradient section-{{ section.id }}-padding">
+  <div class="page-width{% if section.settings.full_width %} page-width--full-width{% endif %}">
+    {%- if section.settings.title != blank or section.settings.subheading != blank -%}
+      <div class="section-heading-wrapper text-{{ section.settings.heading_alignment }} {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" style="margin-bottom: 30px; text-align: {{ section.settings.heading_alignment }};">
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-subheading" style="margin-bottom: 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.8;">
+            {{ section.settings.subheading }}
+          </p>
+        {%- endif -%}
+        {%- if section.settings.title != blank -%}
+          <h2 class="title {{ section.settings.heading_size }}" style="margin: 0;">
+            {{ section.settings.title }}
+          </h2>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="cat-banners-grid cat-banners-grid-{{ section.id }}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign target_collection = block.settings.collection
+          assign target_url = block.settings.link_override
+          if target_url == blank and target_collection != blank
+            assign target_url = target_collection.url
+          endif
+          if target_url == blank
+            if forloop.first
+              assign target_url = collections['best-seller'].url | default: collections['best-sellers'].url | default: '/collections/best-seller'
+            else
+              assign target_url = collections['new-arrival'].url | default: collections['new-arrivals'].url | default: '/collections/new-arrival'
+            endif
+          endif
+
+          assign heading = block.settings.heading
+          if heading == blank and target_collection != blank
+            assign heading = target_collection.title
+          endif
+          if heading == blank
+            if forloop.first
+              assign heading = 'Best Sellers'
+            else
+              assign heading = 'New Arrivals'
+            endif
+          endif
+
+          assign card_img = block.settings.image
+          if card_img == blank and target_collection != blank and target_collection.featured_image != blank
+            assign card_img = target_collection.featured_image
+          endif
+        -%}
+
+        <div
+          class="cat-banner-item block-{{ block.id }}"
+          {{ block.shopify_attributes }}
+        >
+          <style>
+            .block-{{ block.id }} {
+              --card-bg: {{ block.settings.card_bg_color | default: '#081226' }};
+              --text-color: {{ block.settings.text_color | default: '#ffffff' }};
+              --accent-color: {{ block.settings.accent_line_color | default: '#d49b45' }};
+              --btn-border: {{ block.settings.button_border_color | default: '#ffffff' }};
+              --btn-text: {{ block.settings.button_text_color | default: '#ffffff' }};
+              --btn-bg: {{ block.settings.button_bg_color | default: 'transparent' }};
+              --btn-hover-bg: {{ block.settings.button_hover_bg_color | default: '#ffffff' }};
+              --btn-hover-text: {{ block.settings.button_hover_text_color | default: '#081226' }};
+              --btn-hover-border: {{ block.settings.button_hover_border_color | default: '#ffffff' }};
+              --card-radius: {{ section.settings.card_radius }}px;
+              --card-min-height: {{ section.settings.card_min_height }}px;
+            }
+
+            .block-{{ block.id }} .cat-banner-card {
+              position: relative;
+              border-radius: var(--card-radius);
+              overflow: hidden;
+              background: var(--card-bg);
+              {% if block.settings.card_bg_gradient != blank %}
+                background: {{ block.settings.card_bg_gradient }};
+              {% endif %}
+              min-height: var(--card-min-height);
+              display: flex;
+              box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+              transition: transform 0.4s ease, box-shadow 0.4s ease;
+            }
+
+            .block-{{ block.id }} .cat-banner-card:hover {
+              transform: translateY(-4px);
+              box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+            }
+
+            .block-{{ block.id }} .cat-banner-card__inner {
+              display: grid;
+              grid-template-columns: 1.15fr 0.85fr;
+              width: 100%;
+              min-height: 100%;
+              position: relative;
+            }
+
+            .block-{{ block.id }} .cat-banner-card__content {
+              padding: 44px 32px 44px 44px;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              z-index: 2;
+              color: var(--text-color);
+            }
+
+            .block-{{ block.id }} .cat-banner-card__heading {
+              color: var(--text-color);
+              margin: 0 0 14px 0;
+              font-size: clamp(28px, 3.2vw, 46px);
+              line-height: 1.08;
+              {% if block.settings.heading_font == 'serif' %}
+                font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+                font-weight: 600;
+                letter-spacing: -0.5px;
+              {% elsif block.settings.heading_font == 'theme' %}
+                font-family: var(--font-heading-family);
+                font-weight: var(--font-heading-weight);
+              {% else %}
+                font-family: var(--font-body-family), sans-serif;
+                font-weight: 700;
+              {% endif %}
+            }
+
+            .block-{{ block.id }} .cat-banner-card__accent-line {
+              width: 42px;
+              height: 3px;
+              border-radius: 3px;
+              background-color: var(--accent-color);
+              margin-bottom: 22px;
+            }
+
+            .block-{{ block.id }} .cat-banner-card__description {
+              color: var(--text-color);
+              font-size: 15px;
+              line-height: 1.55;
+              opacity: 0.92;
+              margin-bottom: 30px;
+              max-width: 320px;
+            }
+
+            .block-{{ block.id }} .cat-banner-card__description p {
+              margin: 0;
+              color: inherit;
+            }
+
+            .block-{{ block.id }} .cat-banner-card__description strong,
+            .block-{{ block.id }} .cat-banner-card__description .highlight {
+              color: var(--accent-color);
+              font-weight: 600;
+            }
+
+            .block-{{ block.id }} .cat-banner-card__btn-wrap {
+              position: relative;
+              z-index: 3;
+            }
+
+            .block-{{ block.id }} .cat-banner-card__btn {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              padding: 13px 28px;
+              font-size: 13px;
+              font-weight: 600;
+              letter-spacing: 1.6px;
+              text-transform: uppercase;
+              text-decoration: none;
+              border-radius: {{ block.settings.button_radius }}px;
+              transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+              cursor: pointer;
+              {% if block.settings.button_style == 'outline' %}
+                border: 1.5px solid var(--btn-border);
+                color: var(--btn-text);
+                background-color: var(--btn-bg);
+              {% elsif block.settings.button_style == 'solid' %}
+                border: 1.5px solid var(--btn-bg);
+                color: var(--btn-text);
+                background-color: var(--btn-bg);
+              {% else %}
+                border: none;
+                color: var(--btn-text);
+                background-color: transparent;
+                padding-left: 0;
+                padding-right: 0;
+                text-decoration: underline;
+                text-underline-offset: 4px;
+              {% endif %}
+            }
+
+            .block-{{ block.id }} .cat-banner-card__btn:hover {
+              background-color: var(--btn-hover-bg);
+              color: var(--btn-hover-text);
+              border-color: var(--btn-hover-border);
+              transform: translateY(-2px);
+              box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            }
+
+            .block-{{ block.id }} .cat-banner-card__media {
+              position: relative;
+              width: 100%;
+              height: 100%;
+              overflow: hidden;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+
+            .block-{{ block.id }} .cat-banner-card__media img {
+              width: 100%;
+              height: 100%;
+              object-fit: cover;
+              object-position: center;
+              transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            .block-{{ block.id }} .cat-banner-card:hover .cat-banner-card__media img {
+              transform: scale(1.06);
+            }
+
+            .block-{{ block.id }} .cat-banner-card__full-link {
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              z-index: 1;
+              text-indent: -9999px;
+            }
+
+            @media screen and (max-width: 600px) {
+              .block-{{ block.id }} .cat-banner-card__inner {
+                grid-template-columns: 1fr;
+              }
+              .block-{{ block.id }} .cat-banner-card__content {
+                padding: 32px 24px 24px 24px;
+              }
+              .block-{{ block.id }} .cat-banner-card__media {
+                height: 280px;
+              }
+            }
+          </style>
+
+          <div class="cat-banner-card">
+            {%- if block.settings.whole_card_clickable and target_url != '#' -%}
+              <a
+                href="{{ target_url }}"
+                class="cat-banner-card__full-link"
+                aria-label="{{ heading | escape }}"
+              >
+                {{ heading }}
+              </a>
+            {%- endif -%}
+
+            <div class="cat-banner-card__inner">
+              <div class="cat-banner-card__content">
+                <h3 class="cat-banner-card__heading">
+                  {{ heading }}
+                </h3>
+
+                {%- if block.settings.show_accent_line -%}
+                  <div class="cat-banner-card__accent-line"></div>
+                {%- endif -%}
+
+                {%- if block.settings.description != blank -%}
+                  <div class="cat-banner-card__description rte">
+                    {{ block.settings.description }}
+                  </div>
+                {%- endif -%}
+
+                {%- if block.settings.button_label != blank -%}
+                  <div class="cat-banner-card__btn-wrap">
+                    <a
+                      href="{{ target_url }}"
+                      class="cat-banner-card__btn"
+                      aria-label="{{ block.settings.button_label | escape }}"
+                    >
+                      {{ block.settings.button_label }}
+                    </a>
+                  </div>
+                {%- endif -%}
+              </div>
+
+              <div class="cat-banner-card__media">
+                {%- if card_img != blank -%}
+                  <img
+                    srcset="
+                      {%- if card_img.width >= 375 -%}{{ card_img | image_url: width: 375 }} 375w,{%- endif -%}
+                      {%- if card_img.width >= 550 -%}{{ card_img | image_url: width: 550 }} 550w,{%- endif -%}
+                      {%- if card_img.width >= 750 -%}{{ card_img | image_url: width: 750 }} 750w,{%- endif -%}
+                      {%- if card_img.width >= 1100 -%}{{ card_img | image_url: width: 1100 }} 1100w,{%- endif -%}
+                      {{ card_img | image_url }} {{ card_img.width }}w
+                    "
+                    src="{{ card_img | image_url: width: 750 }}"
+                    alt="{{ card_img.alt | default: heading | escape }}"
+                    loading="lazy"
+                    width="{{ card_img.width }}"
+                    height="{{ card_img.height }}"
+                  >
+                {%- elsif forloop.first -%}
+                  <img
+                    src="{{ 'category-banner-headphones.jpg' | asset_url }}"
+                    alt="Best Sellers"
+                    loading="lazy"
+                    width="600"
+                    height="600"
+                  >
+                {%- else -%}
+                  <img
+                    src="{{ 'category-banner-speaker.jpg' | asset_url }}"
+                    alt="New Arrivals"
+                    loading="lazy"
+                    width="600"
+                    height="600"
+                  >
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Category Promo Banners",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "title",
+      "label": "Section Heading"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Section Subheading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "options": [
+        { "value": "h2", "label": "Small" },
+        { "value": "h1", "label": "Medium" },
+        { "value": "h0", "label": "Large" }
+      ],
+      "default": "h1",
+      "label": "Heading Size"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left",
+      "label": "Heading Alignment"
+    },
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2,
+      "label": "Cards per row (Desktop)"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "min": 0,
+      "max": 36,
+      "step": 2,
+      "unit": "px",
+      "default": 16,
+      "label": "Card Border Radius"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 24,
+      "label": "Gap between Cards"
+    },
+    {
+      "type": "range",
+      "id": "card_min_height",
+      "min": 320,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "default": 440,
+      "label": "Minimum Card Height"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "default": false,
+      "label": "Full page width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Section Color Scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "Section Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category_card",
+      "name": "Category Banner Card",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Collection / Destination Link"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Select Collection",
+          "info": "Action links directly to this collection. Title and image fallback to this collection if not manually overridden."
+        },
+        {
+          "type": "url",
+          "id": "link_override",
+          "label": "Custom Link (Override)",
+          "info": "Leave blank to use the selected collection's URL automatically."
+        },
+        {
+          "type": "checkbox",
+          "id": "whole_card_clickable",
+          "label": "Make entire card clickable",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Best Sellers",
+          "info": "Leave blank to use collection title"
+        },
+        {
+          "type": "select",
+          "id": "heading_font",
+          "options": [
+            { "value": "serif", "label": "Classic Serif (Matches Reference)" },
+            { "value": "theme", "label": "Theme Heading Font" },
+            { "value": "sans", "label": "Modern Sans-Serif" }
+          ],
+          "default": "serif",
+          "label": "Heading Font Style"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_accent_line",
+          "label": "Show Accent Line under title",
+          "default": true
+        },
+        {
+          "type": "color",
+          "id": "accent_line_color",
+          "label": "Accent Line Color",
+          "default": "#d49b45"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Our most loved products chosen by thousands of happy customers.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Button"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button Label",
+          "default": "SHOP BEST SELLERS"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "options": [
+            { "value": "outline", "label": "Outlined / Ghost" },
+            { "value": "solid", "label": "Solid Fill" },
+            { "value": "link", "label": "Text Link" }
+          ],
+          "default": "outline",
+          "label": "Button Style"
+        },
+        {
+          "type": "range",
+          "id": "button_radius",
+          "min": 0,
+          "max": 30,
+          "step": 2,
+          "unit": "px",
+          "default": 4,
+          "label": "Button Border Radius"
+        },
+        {
+          "type": "header",
+          "content": "Image / Media"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Banner Image",
+          "info": "High-resolution product/category photo. If blank, falls back to the collection's featured image."
+        },
+        {
+          "type": "header",
+          "content": "Colors & Style"
+        },
+        {
+          "type": "color",
+          "id": "card_bg_color",
+          "label": "Card Background Color",
+          "default": "#8e0c12"
+        },
+        {
+          "type": "color_background",
+          "id": "card_bg_gradient",
+          "label": "Card Background Gradient (Optional)"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "button_border_color",
+          "label": "Button Border Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "button_text_color",
+          "label": "Button Text Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "button_bg_color",
+          "label": "Button Background Color"
+        },
+        {
+          "type": "color",
+          "id": "button_hover_bg_color",
+          "label": "Button Hover Background Color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "button_hover_text_color",
+          "label": "Button Hover Text Color",
+          "default": "#081226"
+        },
+        {
+          "type": "color",
+          "id": "button_hover_border_color",
+          "label": "Button Hover Border Color",
+          "default": "#ffffff"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category Promo Banners",
+      "blocks": [
+        {
+          "type": "category_card",
+          "settings": {
+            "heading": "Best Sellers",
+            "heading_font": "serif",
+            "show_accent_line": true,
+            "accent_line_color": "#d49b45",
+            "description": "<p>Our most loved products chosen by thousands of happy customers.</p>",
+            "button_label": "SHOP BEST SELLERS",
+            "button_style": "outline",
+            "card_bg_color": "#900b0f",
+            "text_color": "#ffffff",
+            "button_border_color": "#ffffff",
+            "button_text_color": "#ffffff",
+            "button_hover_bg_color": "#ffffff",
+            "button_hover_text_color": "#900b0f",
+            "button_hover_border_color": "#ffffff"
+          }
+        },
+        {
+          "type": "category_card",
+          "settings": {
+            "heading": "New Arrivals",
+            "heading_font": "serif",
+            "show_accent_line": true,
+            "accent_line_color": "#d49b45",
+            "description": "<p>Discover the <strong>latest products</strong> designed to make your life easier and more stylish.</p>",
+            "button_label": "EXPLORE NOW",
+            "button_style": "outline",
+            "card_bg_color": "#081226",
+            "text_color": "#ffffff",
+            "button_border_color": "#ffffff",
+            "button_text_color": "#ffffff",
+            "button_hover_bg_color": "#ffffff",
+            "button_hover_text_color": "#081226",
+            "button_hover_border_color": "#ffffff"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

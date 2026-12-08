@@ -1,0 +1,10 @@
+{%- if settings.logo != blank -%}
+  {{ settings.logo | image_url: width: 360 | image_tag:
+    alt: shop.name,
+    widths: '140, 200, 300, 360',
+    loading: 'lazy',
+    style: 'max-height: 48px; width: auto; display: block; object-fit: contain;'
+  }}
+{%- else -%}
+  <span class="{{ class }}" style="font-family: var(--font-heading-family, inherit); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.1; color: {{ color_text | default: 'currentColor' }};">{{ shop.name | escape }}</span>
+{%- endif -%}
